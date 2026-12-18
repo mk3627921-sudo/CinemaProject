@@ -1,0 +1,844 @@
+﻿@model DashBoard
+
+<div class="dashboard-wrapper">
+
+    <!-- Header -->
+    <div class="dashboard-hero">
+        <div class="hero-content">
+            <span class="hero-badge">
+                <i class="fas fa-clapperboard me-1"></i> Admin Control Center
+            </span>
+            <h2>Cinema Dashboard</h2>
+            <p>Welcome back, Admin! Here is a live snapshot of your movies, genres, and active halls.</p>
+        </div>
+
+        <div class="dashboard-date">
+            <i class="fas fa-calendar-alt"></i>
+            <div>
+                <small>Today</small>
+                <strong>@DateTime.Now.ToString("MMM dd, yyyy")</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card stat-blue">
+                <div class="stat-content">
+                    <div>
+                        <h6>Total Movies</h6>
+                        <h3>@Model.Moives.Count()</h3>
+                        <span class="stat-note">Catalog titles</span>
+                    </div>
+                    <div class="stat-icon blue-icon">
+                        <i class="fas fa-film"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card stat-purple">
+                <div class="stat-content">
+                    <div>
+                        <h6>Total Actors</h6>
+                        <h3>@Model.Actors.Count()</h3>
+                        <span class="stat-note">Registered cast</span>
+                    </div>
+                    <div class="stat-icon purple-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card stat-orange">
+                <div class="stat-content">
+                    <div>
+                        <h6>Total Cinemas</h6>
+                        <h3>@Model.Cinemas.Count()</h3>
+                        <span class="stat-note">Active locations</span>
+                    </div>
+                    <div class="stat-icon orange-icon">
+                        <i class="fas fa-building"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card stat-green">
+                <div class="stat-content">
+                    <div>
+                        <h6>Total Categories</h6>
+                        <h3>@Model.Categories.Count()</h3>
+                        <span class="stat-note">Genre groups</span>
+                    </div>
+                    <div class="stat-icon green-icon">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Charts & Quick Insights -->
+    <div class="row g-4 mb-4">
+
+        <!-- Movie Categories -->
+        <div class="col-xl-5">
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <h5 class="panel-title mb-0">
+                        <span class="panel-dot dot-blue"></span>
+                        Movie Genres
+                    </h5>
+                    <span class="panel-pill">Distribution</span>
+                </div>
+
+                @{
+                    var total = Model.CategoriesGroupedBy.Sum(x => x.MoivesCount);
+                    var genres = Model.CategoriesGroupedBy.OrderByDescending(x => x.MoivesCount).ToList();
+                }
+
+                @if (!genres.Any())
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-chart-pie"></i>
+                        <p>No genre statistics available yet.</p>
+                    </div>
+                }
+                else
+                {
+                    foreach (var item in genres)
+                    {
+                        var percent = total == 0 ? 0 : (int)Math.Round(item.MoivesCount * 100.0 / total);
+
+                        <div class="genre-row">
+                            <div class="genre-info">
+                                <span class="genre-name">@item.CategoryName</span>
+                                <span class="genre-meta">
+                                    <strong>@item.MoivesCount</strong> movies · @percent%
+                                </span>
+                            </div>
+                            <div class="genre-progress">
+                                <div style="width:@percent%;"></div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <!-- Quick Actions & Snapshot -->
+        <div class="col-xl-7">
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <h5 class="panel-title mb-0">
+                        <span class="panel-dot dot-purple"></span>
+                        Quick Management
+                    </h5>
+                    <span class="panel-pill">Shortcuts</span>
+                </div>
+
+                <div class="quick-grid">
+                    <a asp-area="Admin" asp-controller="Moive" asp-action="Index" class="quick-card">
+                        <div class="quick-icon blue-icon">
+                            <i class="fas fa-clapperboard"></i>
+                        </div>
+                        <div>
+                            <h6>Manage Movies</h6>
+                            <small>Browse, edit, or organize films</small>
+                        </div>
+                        <i class="fas fa-arrow-right quick-arrow"></i>
+                    </a>
+
+                    <a asp-area="Admin" asp-controller="Category" asp-action="Index" class="quick-card">
+                        <div class="quick-icon green-icon">
+                            <i class="fas fa-tags"></i>
+                        </div>
+                        <div>
+                            <h6>Categories</h6>
+                            <small>Review genres &amp; counts</small>
+                        </div>
+                        <i class="fas fa-arrow-right quick-arrow"></i>
+                    </a>
+
+                    <a asp-area="Admin" asp-controller="Cinema" asp-action="Index" class="quick-card">
+                        <div class="quick-icon orange-icon">
+                            <i class="fas fa-ticket-alt"></i>
+                        </div>
+                        <div>
+                            <h6>Cinemas</h6>
+                            <small>Check halls &amp; branches</small>
+                        </div>
+                        <i class="fas fa-arrow-right quick-arrow"></i>
+                    </a>
+
+                    <a asp-area="Admin" asp-controller="Actor" asp-action="Index" class="quick-card">
+                        <div class="quick-icon purple-icon">
+                            <i class="fas fa-user-astronaut"></i>
+                        </div>
+                        <div>
+                            <h6>Actors</h6>
+                            <small>Manage cast profiles</small>
+                        </div>
+                        <i class="fas fa-arrow-right quick-arrow"></i>
+                    </a>
+                </div>
+
+                <div class="summary-strip">
+                    <div class="summary-box">
+                        <small>Grouped Genres</small>
+                        <strong>@genres.Count</strong>
+                    </div>
+                    <div class="summary-box">
+                        <small>Categorized Movies</small>
+                        <strong>@total</strong>
+                    </div>
+                    <div class="summary-box">
+                        <small>Avg. Movies / Genre</small>
+                        <strong>@(genres.Count == 0 ? "0" : Math.Round((double)total / genres.Count, 1).ToString("0.0"))</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Recent Movies and Cinemas -->
+    <div class="row g-4">
+
+        <div class="col-xl-7">
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <h5 class="panel-title mb-0">
+                        <span class="panel-dot dot-orange"></span>
+                        Recent Movies
+                    </h5>
+
+                    <a asp-area="Admin" asp-controller="Movie" asp-action="Index" class="view-all">
+                        View All <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="recent-table">
+                        <thead>
+                            <tr>
+                                <th>Movie</th>
+                                <th>Category</th>
+                                <th class="text-end">Year</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var movie in Model.MoivesOrderedById)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="movie-placeholder">
+                                                <i class="fas fa-film"></i>
+                                            </div>
+                                            <span class="movie-name">@movie.Name</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="category-badge">
+                                            @(movie.Category?.Name ?? "Uncategorized")
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="year-pill">@movie.Date.Year</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-5">
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <h5 class="panel-title mb-0">
+                        <span class="panel-dot dot-green"></span>
+                        Cinemas Overview
+                    </h5>
+                    <span class="panel-pill">@Model.CinemasOrderedById.Count() active</span>
+                </div>
+
+                <div class="cinema-list">
+                    @foreach (var cinema in Model.CinemasOrderedById)
+                    {
+                        <div class="cinema-item">
+                            <div class="cinema-icon">
+                                <i class="fas fa-film"></i>
+                            </div>
+                            <div class="cinema-meta">
+                                <h6>@cinema.Name</h6>
+                                <small>Active Cinema</small>
+                            </div>
+                            <span class="status-dot" title="Active"></span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+    :root {
+        --bg-surface: #ffffff;
+        --bg-soft: #f6f7fb;
+        --text-main: #1b1d36;
+        --text-muted: #7c809b;
+        --border-subtle: #eceef6;
+        --accent-blue: #3b6ff5;
+        --accent-purple: #844df2;
+        --accent-orange: #ff8f2b;
+        --accent-green: #16b37e;
+        --shadow-card: 0 10px 30px rgba(27, 29, 54, 0.05);
+        --shadow-hover: 0 16px 36px rgba(27, 29, 54, 0.10);
+    }
+
+    .dashboard-wrapper {
+        padding: 28px;
+        background: linear-gradient(180deg, #f7f8fc 0%, #f2f4fa 100%);
+        border-radius: 24px;
+    }
+
+    /* Hero Header */
+    .dashboard-hero {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        padding: 28px 32px;
+        margin-bottom: 26px;
+        border-radius: 22px;
+        background: linear-gradient(135deg, #1b1f3b 0%, #2d3468 55%, #4d46a8 100%);
+        color: #fff;
+        box-shadow: 0 16px 34px rgba(27, 31, 59, 0.18);
+    }
+
+    .dashboard-hero::after {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        right: -70px;
+        top: -110px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,255,255,0.16) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(6px);
+        margin-bottom: 10px;
+    }
+
+    .dashboard-hero h2 {
+        font-weight: 800;
+        font-size: 28px;
+        margin: 0 0 6px;
+        letter-spacing: -0.02em;
+    }
+
+    .dashboard-hero p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 14px;
+    }
+
+    .dashboard-date {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 18px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(8px);
+    }
+
+    .dashboard-date i {
+        font-size: 18px;
+        color: #b7c6ff;
+    }
+
+    .dashboard-date small {
+        display: block;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: rgba(255, 255, 255, 0.72);
+    }
+
+    .dashboard-date strong {
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    /* Stat Cards */
+    .stat-card {
+        background: var(--bg-surface);
+        border-radius: 20px;
+        padding: 22px;
+        height: 100%;
+        border: 1px solid var(--border-subtle);
+        box-shadow: var(--shadow-card);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+    }
+
+    .stat-blue::before { background: linear-gradient(90deg, #5d8bff, #3b6ff5); }
+    .stat-purple::before { background: linear-gradient(90deg, #a577ff, #844df2); }
+    .stat-orange::before { background: linear-gradient(90deg, #ffb166, #ff8f2b); }
+    .stat-green::before { background: linear-gradient(90deg, #3fd4a0, #16b37e); }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .stat-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .stat-card h6 {
+        color: var(--text-muted);
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .stat-card h3 {
+        font-size: 30px;
+        font-weight: 800;
+        color: var(--text-main);
+        margin: 0;
+        line-height: 1.1;
+    }
+
+    .stat-note {
+        display: inline-block;
+        margin-top: 6px;
+        font-size: 12px;
+        color: #9b9fb8;
+    }
+
+    .stat-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+
+    .blue-icon { background: #eaf0ff; color: var(--accent-blue); }
+    .purple-icon { background: #f2ebff; color: var(--accent-purple); }
+    .orange-icon { background: #fff2e5; color: var(--accent-orange); }
+    .green-icon { background: #e6f9f2; color: var(--accent-green); }
+
+    /* Panels */
+    .dashboard-panel {
+        background: var(--bg-surface);
+        border-radius: 20px;
+        padding: 24px;
+        border: 1px solid var(--border-subtle);
+        box-shadow: var(--shadow-card);
+        height: 100%;
+    }
+
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        gap: 12px;
+    }
+
+    .panel-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--text-main);
+    }
+
+    .panel-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+    }
+
+    .dot-blue { background: var(--accent-blue); }
+    .dot-purple { background: var(--accent-purple); }
+    .dot-orange { background: var(--accent-orange); }
+    .dot-green { background: var(--accent-green); }
+
+    .panel-pill {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        background: var(--bg-soft);
+        padding: 5px 11px;
+        border-radius: 999px;
+    }
+
+    /* Genres */
+    .genre-row {
+        margin-bottom: 16px;
+    }
+
+    .genre-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .genre-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+        margin-bottom: 7px;
+    }
+
+    .genre-name {
+        font-weight: 700;
+        color: var(--text-main);
+    }
+
+    .genre-meta {
+        font-size: 12.5px;
+        color: var(--text-muted);
+    }
+
+    .genre-progress {
+        height: 9px;
+        background: #eef0f7;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .genre-progress div {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #5d8bff, #3b6ff5);
+        transition: width 0.4s ease;
+    }
+
+    /* Quick Grid */
+    .quick-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .quick-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px;
+        border-radius: 16px;
+        text-decoration: none;
+        background: var(--bg-soft);
+        border: 1px solid transparent;
+        transition: all 0.22s ease;
+    }
+
+    .quick-card:hover {
+        background: #fff;
+        border-color: #d9e1ff;
+        box-shadow: 0 10px 24px rgba(59, 111, 245, 0.08);
+        transform: translateY(-2px);
+    }
+
+    .quick-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .quick-card h6 {
+        margin: 0 0 2px;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-main);
+    }
+
+    .quick-card small {
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+
+    .quick-arrow {
+        margin-left: auto;
+        font-size: 12px;
+        color: #a1a6c2;
+        transition: transform 0.2s ease;
+    }
+
+    .quick-card:hover .quick-arrow {
+        transform: translateX(3px);
+        color: var(--accent-blue);
+    }
+
+    .summary-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border-subtle);
+    }
+
+    .summary-box {
+        background: var(--bg-soft);
+        border-radius: 14px;
+        padding: 12px 14px;
+    }
+
+    .summary-box small {
+        display: block;
+        font-size: 11.5px;
+        color: var(--text-muted);
+    }
+
+    .summary-box strong {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--text-main);
+    }
+
+    /* Table */
+    .recent-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 6px;
+    }
+
+    .recent-table th {
+        color: var(--text-muted);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-weight: 700;
+        padding: 6px 12px;
+    }
+
+    .recent-table tbody tr {
+        background: var(--bg-soft);
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .recent-table tbody tr:hover {
+        background: #eef2ff;
+    }
+
+    .recent-table td {
+        padding: 12px;
+        vertical-align: middle;
+        color: var(--text-main);
+        font-size: 14px;
+    }
+
+    .recent-table td:first-child {
+        border-radius: 14px 0 0 14px;
+    }
+
+    .recent-table td:last-child {
+        border-radius: 0 14px 14px 0;
+    }
+
+    .movie-placeholder {
+        width: 38px;
+        height: 46px;
+        border-radius: 10px;
+        background: linear-gradient(145deg, #21254f, #6f52d6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+    .movie-name {
+        font-weight: 700;
+        color: var(--text-main);
+    }
+
+    .category-badge {
+        display: inline-block;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        background: #fff;
+        color: #464b6e;
+        border: 1px solid var(--border-subtle);
+    }
+
+    .year-pill {
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+
+    .view-all {
+        text-decoration: none;
+        color: var(--accent-blue);
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .view-all:hover {
+        text-decoration: underline;
+    }
+
+    /* Cinemas */
+    .cinema-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .cinema-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 14px;
+        border-radius: 15px;
+        background: var(--bg-soft);
+        transition: background 0.2s ease;
+    }
+
+    .cinema-item:hover {
+        background: #eef2ff;
+    }
+
+    .cinema-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: #eaf0ff;
+        color: var(--accent-blue);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        flex-shrink: 0;
+    }
+
+    .cinema-meta {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .cinema-item h6 {
+        margin: 0 0 2px;
+        color: var(--text-main);
+        font-weight: 700;
+        font-size: 14px;
+    }
+
+    .cinema-item small {
+        color: var(--text-muted);
+        font-size: 12px;
+    }
+
+    .status-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--accent-green);
+        box-shadow: 0 0 0 4px rgba(22, 179, 126, 0.16);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 36px 16px;
+        color: var(--text-muted);
+    }
+
+    .empty-state i {
+        font-size: 28px;
+        margin-bottom: 10px;
+        opacity: 0.6;
+    }
+
+    @@media (max-width: 992px) {
+        .quick-grid,
+        .summary-strip {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .dashboard-wrapper {
+            padding: 15px;
+            border-radius: 16px;
+        }
+
+        .dashboard-hero {
+            padding: 20px;
+        }
+
+        .dashboard-panel {
+            padding: 18px;
+        }
+
+        .recent-table {
+            min-width: 480px;
+        }
+    }
+</style>

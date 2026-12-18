@@ -1,0 +1,596 @@
+﻿@model MoiveWithFilterVM
+
+<!-- ================= HTML ================= -->
+
+<div class="movies-page container-fluid py-4">
+
+    <!-- Header -->
+    <div class="page-header d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">Movies</h2>
+            <p class="mb-0">Manage your movie collection</p>
+        </div>
+
+        <a asp-action="Create" class="btn-add-movie">
+            <i class="fas fa-plus"></i> Add New Movie
+        </a>
+    </div>
+
+    <!-- Search -->
+    <form method="get" asp-controller="Moive" asp-action="Index" class="search-card mb-4">
+        <div class="search-row">
+            <div class="search-input-wrap">
+                <i class="fas fa-search"></i>
+                <input type="text"
+                       id="MoiveSearch"
+                       name="q"
+                       value="@Model.Q"
+                       placeholder="Search movies by name ..." />
+            </div>
+            <button class="btn-search" type="submit">Search</button>
+        </div>
+    </form>
+
+    <!-- Movies Grid -->
+    <div class="movies-grid" id="moviesGrid">
+
+        @if (Model?.Moives != null && Model.Moives.Any())
+        {
+            foreach (var item in Model.Moives)
+            {
+                <div class="movie-card">
+
+                    <div class="movie-media">
+                        <img src="~/Images/Moive/@item.MainImage"
+                             alt="@item.Name"
+                             class="movie-image" />
+
+                        <div class="movie-top-bar">
+                            <span class="category-pill">
+                                <i class="fas fa-tag"></i>
+                                @item.Category?.Name
+                            </span>
+
+                            <div class="floating-actions">
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.Id"
+                                   class="icon-btn edit"
+                                   title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@item.Id"
+                                   class="icon-btn delete"
+                                   title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="movie-glass-footer">
+                            <div class="movie-meta-row">
+                                <span class="movie-id">Movie #@item.Id</span>
+                                <span class="movie-date">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    @item.Date.ToString("yyyy-MM-dd")
+                                </span>
+                            </div>
+
+                            <h5 class="movie-name" title="@item.Name">@item.Name</h5>
+
+                            <div class="movie-actions">
+                                <a asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="btn-details">
+                                    <i class="fas fa-eye"></i> Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            }
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-film"></i>
+                <h5>No Movies Found</h5>
+                <p>Start by adding your first movie.</p>
+            </div>
+        }
+
+    </div>
+
+    <!-- No Results -->
+    <div id="noResults" class="no-results" style="display:none;">
+        <i class="fas fa-film"></i>
+        <h5>No Movies Found</h5>
+        <p>Try searching with another name.</p>
+    </div>
+
+    <!-- Pagination -->
+    <div class="movies-pagination">
+
+        <div class="pagination-info">
+            Showing <strong>1–10</strong> of <strong>50</strong> Moives
+        </div>
+
+        <nav aria-label="Moives pagination">
+
+            <ul class="pagination mb-0 flex-wrap">
+
+                <li class="page-item">
+                    @if (Model.currentpage > 1)
+                    {
+                        <a class="page-link" href="/Admin/Moive/Index?pg=@(Model.currentpage - 1)" aria-label="Previous">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    }
+                </li>
+
+                @for (int i = 1; i <= Model.totalpages; i++)
+                {
+                    if (@Model.currentpage == i)
+                    {
+                        <li class="page-item"><a class="page-link active" href="/Admin/Moive/Index?pg=@i">@i</a></li>
+                    }
+                    else
+                    {
+                        <li class="page-item"><a class="page-link" href="/Admin/Moive/Index?pg=@i">@i</a></li>
+                    }
+                }
+
+                @if (Model.currentpage < Model.totalpages)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="/Admin/Moive/Index?pg=@(Model.currentpage + 1)" aria-label="Next">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                }
+
+            </ul>
+
+        </nav>
+
+    </div>
+</div>
+
+<!-- ================= CSS ================= -->
+
+<style>
+    :root {
+        --bg-surface: #091322;
+        --bg-elevated: #101f36;
+        --border-subtle: rgba(148, 163, 184, 0.16);
+        --text-main: #f1f5f9;
+        --text-muted: #94a3b8;
+        --accent-primary: #6366f1;
+        --accent-secondary: #06b6d4;
+    }
+
+    .movies-page {
+        color: var(--text-main);
+    }
+
+    .page-header h2 {
+        color: #ffffff;
+        font-size: 1.7rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+
+    .page-header p {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+    }
+
+    .btn-add-movie {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        color: #fff;
+        padding: 11px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 0.88rem;
+        font-weight: 600;
+        box-shadow: 0 8px 20px rgba(99, 102, 241, 0.28);
+        transition: all 0.22s ease;
+    }
+
+        .btn-add-movie:hover {
+            filter: brightness(1.08);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+    /* Search */
+    .search-card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+        padding: 14px 16px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+    }
+
+    .search-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .search-input-wrap {
+        position: relative;
+        flex: 1;
+        min-width: 240px;
+        max-width: 480px;
+        display: flex;
+        align-items: center;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 11px;
+        padding: 0 12px;
+        transition: border-color 0.2s ease;
+    }
+
+        .search-input-wrap:focus-within {
+            border-color: var(--accent-secondary);
+        }
+
+        .search-input-wrap i {
+            color: var(--text-muted);
+            margin-right: 10px;
+        }
+
+        .search-input-wrap input {
+            width: 100%;
+            height: 42px;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-main);
+            font-size: 0.9rem;
+        }
+
+            .search-input-wrap input::placeholder {
+                color: #64748b;
+            }
+
+    .btn-search {
+        height: 42px;
+        padding: 0 22px;
+        border-radius: 10px;
+        border: 1px solid rgba(6, 182, 212, 0.4);
+        background: rgba(6, 182, 212, 0.14);
+        color: #67e8f9;
+        font-weight: 600;
+        font-size: 0.88rem;
+        transition: all 0.2s ease;
+    }
+
+        .btn-search:hover {
+            background: var(--accent-secondary);
+            color: #04101a;
+        }
+
+    /* Movies Grid */
+    .movies-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 22px;
+    }
+
+    .movie-card {
+        border-radius: 16px;
+        overflow: hidden;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+        transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+
+        .movie-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(6, 182, 212, 0.55);
+            box-shadow: 0 18px 36px rgba(2, 6, 23, 0.65);
+        }
+
+    .movie-media {
+        position: relative;
+        width: 100%;
+        height: 360px;
+        background: var(--bg-surface);
+        overflow: hidden;
+    }
+
+    .movie-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+        transition: transform 0.45s ease;
+    }
+
+    .movie-card:hover .movie-image {
+        transform: scale(1.06);
+    }
+
+    .movie-top-bar {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        z-index: 2;
+    }
+
+    .category-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #e0f2fe;
+        background: rgba(9, 19, 34, 0.78);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(125, 211, 252, 0.28);
+        max-width: 145px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .floating-actions {
+        display: flex;
+        gap: 7px;
+        flex-shrink: 0;
+    }
+
+    .icon-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-size: 0.82rem;
+        backdrop-filter: blur(8px);
+        transition: all 0.2s ease;
+    }
+
+        .icon-btn.edit {
+            color: #fde68a;
+            background: rgba(9, 19, 34, 0.78);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+        }
+
+            .icon-btn.edit:hover {
+                background: #f59e0b;
+                color: #091322;
+            }
+
+        .icon-btn.delete {
+            color: #fecaca;
+            background: rgba(9, 19, 34, 0.78);
+            border: 1px solid rgba(248, 113, 113, 0.35);
+        }
+
+            .icon-btn.delete:hover {
+                background: #ef4444;
+                color: #fff;
+            }
+
+    .movie-glass-footer {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        padding: 13px 14px;
+        border-radius: 13px;
+        background: rgba(9, 19, 34, 0.84);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        z-index: 2;
+    }
+
+    .movie-meta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 5px;
+        font-size: 0.73rem;
+    }
+
+    .movie-id {
+        color: #67e8f9;
+        font-weight: 700;
+    }
+
+    .movie-date {
+        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .movie-name {
+        color: #ffffff;
+        font-size: 1.03rem;
+        font-weight: 700;
+        margin-bottom: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .movie-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-details {
+        flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 8px 12px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-size: 0.83rem;
+        font-weight: 600;
+        color: #fff;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        transition: all 0.2s ease;
+    }
+
+        .btn-details:hover {
+            filter: brightness(1.1);
+            color: #fff;
+        }
+
+    /* Empty & No Results */
+    .empty-state,
+    .no-results {
+        grid-column: 1 / -1;
+        text-align: center;
+        background: var(--bg-elevated);
+        padding: 55px 20px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+        margin-top: 12px;
+    }
+
+        .empty-state i,
+        .no-results i {
+            font-size: 42px;
+            color: #475569;
+            margin-bottom: 14px;
+        }
+
+        .empty-state h5,
+        .no-results h5 {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .empty-state p,
+        .no-results p {
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+    /* Pagination */
+    .movies-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 16px 20px;
+        margin-top: 26px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+    }
+
+    .pagination-info {
+        color: var(--text-muted);
+        font-size: 0.84rem;
+    }
+
+        .pagination-info strong {
+            color: #fff;
+        }
+
+    .movies-pagination .pagination {
+        gap: 5px;
+    }
+
+    .movies-pagination .page-link {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        color: #cbd5e1;
+        border-radius: 9px;
+        font-size: 0.84rem;
+        min-width: 34px;
+        text-align: center;
+    }
+
+        .movies-pagination .page-item.active .page-link,
+        .movies-pagination .page-link.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .movies-pagination .page-link:hover {
+            border-color: var(--accent-secondary);
+            color: #fff;
+        }
+
+    @@media (max-width: 576px) {
+        .btn-add-movie,
+        .btn-search {
+            justify-content: center;
+            width: 100%;
+        }
+
+        .search-input-wrap {
+            max-width: 100%;
+        }
+
+        .movies-grid {
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .movie-media {
+            height: 300px;
+        }
+
+        .movies-pagination {
+            justify-content: center;
+        }
+    }
+</style>
+
+<!-- ================= JavaScript ================= -->
+
+<script>
+    const movieSearch = document.getElementById("MoiveSearch");
+    const movieCards = document.querySelectorAll(".movie-card");
+    const noResults = document.getElementById("noResults");
+
+    // movieSearch?.addEventListener("input", function () {
+    //     const searchValue = this.value.toLowerCase();
+    //     let visibleCount = 0;
+
+    //     movieCards.forEach(card => {
+    //         const name = card.querySelector(".movie-name").textContent.toLowerCase();
+
+    //         if (name.includes(searchValue)) {
+    //             card.style.display = "";
+    //             visibleCount++;
+    //         } else {
+    //             card.style.display = "none";
+    //         }
+    //     });
+
+    //     if (noResults) {
+    //         noResults.style.display = visibleCount === 0 ? "block" : "none";
+        //     }
+        // });
+</script>

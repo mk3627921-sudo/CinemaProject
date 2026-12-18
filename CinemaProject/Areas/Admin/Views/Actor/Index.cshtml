@@ -1,0 +1,506 @@
+﻿@model ActorWithFilterVM
+
+<!-- ================= HTML ================= -->
+
+<div class="actors-page">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h2>Actors</h2>
+            <p>Manage all actors in your cinema system</p>
+        </div>
+
+        <a asp-action="Create" class="btn-add-actor">
+            <i class="fas fa-plus"></i>
+            Add New Actor
+        </a>
+    </div>
+
+    <!-- Search Section -->
+    <form method="get" asp-controller="Actor" asp-action="Index">
+        <div class="card border-0 shadow-sm mb-4 search-card">
+            <div class="card-body">
+                <div class="input-group">
+                    <input type="text"
+                           id="ActorSearch"
+                           name="q"
+                           value="@Model.Q"
+                           class="form-control border-start-0"
+                           placeholder="Search Actors by name ..." />
+                    <button class="btn btn-primary btn-search" type="submit">Search</button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- Actors Cards -->
+    <div class="actors-grid" id="actorsGrid">
+        @if (Model != null && Model.Actors.Any())
+        {
+            foreach (var item in Model.Actors)
+            {
+                <div class="actor-card">
+                    <!-- Poster Media -->
+                    <div class="actor-media">
+                        <img src="~/Images/Actor/@item.Image"
+                             alt="@item.Name"
+                             class="actor-image" />
+
+                        <div class="actor-top-bar">
+                            <span class="age-pill">
+                                <i class="fas fa-birthday-cake"></i>
+                                @item.Age Years Old
+                            </span>
+
+                            <div class="floating-actions">
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.Id"
+                                   class="icon-btn edit"
+                                   title="Edit">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@item.Id"
+                                   class="icon-btn delete"
+                                   title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="actor-glass-footer">
+                            <span class="actor-id">#@item.Id</span>
+                            <h4 class="actor-name">@item.Name</h4>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-users"></i>
+                <h4>No Actors Found</h4>
+                <p>Start by adding your first actor.</p>
+            </div>
+        }
+    </div>
+
+    <!-- No Search Results -->
+    <div id="noSearchResults" class="no-results">
+        <i class="fas fa-search"></i>
+        <h4>No Matching Actors</h4>
+        <p>Try searching with another name.</p>
+    </div>
+
+    <!-- Pagination -->
+    <div class="actors-pagination">
+        <div class="pagination-info">
+            Showing <strong>1–10</strong> of <strong>50</strong> Cinemas
+        </div>
+
+        <nav aria-label="Categories pagination">
+            <ul class="pagination mb-0">
+                <li class="page-item ">
+                    @if (Model.currentpage > 1)
+                    {
+                        <a class="page-link" href="/Admin/Actor/Index?pg=@(Model.currentpage - 1)" aria-label="Previous">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    }
+                </li>
+
+                @for (int i = 1; i <= Model.totalpages; i++)
+                {
+                    if (@Model.currentpage == i)
+                    {
+                        <li class="page-item"><a class="page-link active" href="/Admin/Actor/Index?pg=@i">@i</a></li>
+                    }
+                    else
+                    {
+                        <li class="page-item"><a class="page-link" href="/Admin/Actor/Index?pg=@i">@i</a></li>
+                    }
+                }
+
+                @if (Model.currentpage < Model.totalpages)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="/Admin/Actor/Index?pg=@(Model.currentpage + 1)" aria-label="Next">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    </div>
+
+</div>
+
+<!-- ================= CSS ================= -->
+
+<style>
+    :root {
+        --bg-surface: #091322;
+        --bg-elevated: #101f36;
+        --border-subtle: rgba(148, 163, 184, 0.16);
+        --text-main: #f1f5f9;
+        --text-muted: #94a3b8;
+        --accent-primary: #6366f1;
+        --accent-secondary: #06b6d4;
+    }
+
+    .actors-page {
+        padding: 15px 5px;
+        color: var(--text-main);
+    }
+
+    /* Page Header */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+        .page-header h2 {
+            color: #ffffff;
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 4px;
+        }
+
+        .page-header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+    .btn-add-actor {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        color: #fff;
+        padding: 11px 19px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 0.88rem;
+        font-weight: 600;
+        box-shadow: 0 8px 20px rgba(99, 102, 241, 0.28);
+        transition: all 0.22s ease;
+    }
+
+        .btn-add-actor:hover {
+            filter: brightness(1.08);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+    /* Search Card */
+    .search-card {
+        background: var(--bg-elevated) !important;
+        border: 1px solid var(--border-subtle) !important;
+        border-radius: 14px;
+    }
+
+        .search-card .form-control {
+            background: var(--bg-surface);
+            border-color: var(--border-subtle);
+            color: var(--text-main);
+        }
+
+            .search-card .form-control::placeholder {
+                color: #64748b;
+            }
+
+    .btn-search {
+        border: 1px solid rgba(6, 182, 212, 0.4);
+        background: rgba(6, 182, 212, 0.14);
+        color: #67e8f9;
+        font-weight: 600;
+    }
+
+        .btn-search:hover {
+            background: var(--accent-secondary);
+            border-color: var(--accent-secondary);
+            color: #04101a;
+        }
+
+    /* Actors Grid */
+    .actors-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+        gap: 22px;
+    }
+
+    /* Poster Glass Card */
+    .actor-card {
+        border-radius: 16px;
+        overflow: hidden;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+        transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+
+        .actor-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(6, 182, 212, 0.55);
+            box-shadow: 0 18px 36px rgba(2, 6, 23, 0.65);
+        }
+
+    .actor-media {
+        position: relative;
+        width: 100%;
+        height: 340px;
+        background: var(--bg-surface);
+        overflow: hidden;
+    }
+
+    .actor-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+        transition: transform 0.45s ease;
+    }
+
+    .actor-card:hover .actor-image {
+        transform: scale(1.07);
+    }
+
+    .actor-top-bar {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 2;
+    }
+
+    .age-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: #e0f2fe;
+        background: rgba(9, 19, 34, 0.72);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(125, 211, 252, 0.28);
+    }
+
+    .floating-actions {
+        display: flex;
+        gap: 7px;
+    }
+
+    .icon-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-size: 0.82rem;
+        backdrop-filter: blur(8px);
+        transition: all 0.2s ease;
+    }
+
+        .icon-btn.edit {
+            color: #fde68a;
+            background: rgba(9, 19, 34, 0.72);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+        }
+
+            .icon-btn.edit:hover {
+                background: #f59e0b;
+                color: #091322;
+            }
+
+        .icon-btn.delete {
+            color: #fecaca;
+            background: rgba(9, 19, 34, 0.72);
+            border: 1px solid rgba(248, 113, 113, 0.35);
+        }
+
+            .icon-btn.delete:hover {
+                background: #ef4444;
+                color: #fff;
+            }
+
+    .actor-glass-footer {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: rgba(9, 19, 34, 0.78);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        z-index: 2;
+    }
+
+    .actor-id {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #67e8f9;
+        margin-bottom: 2px;
+    }
+
+    .actor-name {
+        color: #ffffff;
+        font-size: 1.02rem;
+        font-weight: 700;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Empty & No Results */
+    .empty-state,
+    .no-results {
+        grid-column: 1 / -1;
+        text-align: center;
+        background: var(--bg-elevated);
+        padding: 55px 20px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+    }
+
+    .no-results {
+        display: none;
+        margin-top: 20px;
+    }
+
+        .empty-state i,
+        .no-results i {
+            font-size: 42px;
+            color: #475569;
+            margin-bottom: 14px;
+        }
+
+        .empty-state h4,
+        .no-results h4 {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .empty-state p,
+        .no-results p {
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+    /* Pagination */
+    .actors-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 16px 20px;
+        margin-top: 24px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+    }
+
+    .pagination-info {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+    }
+
+        .pagination-info strong {
+            color: #fff;
+        }
+
+    .actors-pagination .pagination {
+        gap: 5px;
+    }
+
+    .actors-pagination .page-link {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        color: #cbd5e1;
+        border-radius: 9px;
+        font-size: 0.84rem;
+        min-width: 35px;
+        text-align: center;
+    }
+
+        .actors-pagination .page-item.active .page-link,
+        .actors-pagination .page-link.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .actors-pagination .page-link:hover {
+            border-color: var(--accent-secondary);
+            color: #fff;
+        }
+
+    @@media (max-width: 576px) {
+        .page-header {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .btn-add-actor,
+        .btn-search {
+            justify-content: center;
+            width: 100%;
+        }
+
+        .actor-media {
+            height: 310px;
+        }
+
+        .actors-pagination {
+            justify-content: center;
+        }
+    }
+</style>
+
+<!-- ================= JavaScript ================= -->
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("actorSearch");
+        const actorsGrid = document.getElementById("actorsGrid");
+    const noResults = document.getElementById("noSearchResults");
+
+    if (!searchInput || !actorsGrid || !noResults) return;
+
+    searchInput.addEventListener("input", function () {
+            const searchValue = searchInput.value.toLowerCase().trim();
+        const cards = actorsGrid.querySelectorAll(".actor-card");
+            let visibleCards = 0;
+
+            cards.forEach(function (card) {
+            const actorName = card.querySelector(".actor-name");
+                if (!actorName) return;
+
+                const isMatch = actorName.textContent.toLowerCase().includes(searchValue);
+            card.style.display = isMatch ? "" : "none";
+                if (isMatch) visibleCards++;
+        });
+
+            noResults.style.display = (cards.length > 0 && visibleCards === 0) ? "block" : "none";
+        });
+    });
+</script>
